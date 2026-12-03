@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Schema Generator</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="light">
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-wrap">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" width="17" height="17">
+            <ellipse cx="12" cy="6" rx="7.5" ry="2.8" stroke="currentColor" stroke-width="1.9"/>
+            <path d="M4.5 6v6c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V6" stroke="currentColor" stroke-width="1.9"/>
+            <path d="M4.5 12v6c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-6" stroke="currentColor" stroke-width="1.9"/>
+          </svg>
+        </span>
+        <span>AI Schema Generator</span>
+      </div>
+      <span class="brand-pill">100% Offline</span>
+    </div>
+    <button type="button" class="theme-toggle" id="theme-toggle" title="Toggle theme" aria-label="Toggle dark mode">
+      <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" width="18" height="18">
+        <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" width="18" height="18" style="display:none">
+        <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- ── INPUT AREA ── -->
+  <section class="card" id="section-input">
+    <div class="section-title">
+      <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M12 2L15 9H22L16.5 13.5L18.5 21L12 17L5.5 21L7.5 13.5L2 9H9L12 2Z" fill="currentColor"/></svg>
+      Input Area
+    </div>
+
+    <label class="field-label" for="prompt-input">Enter your prompt</label>
+    <div class="textarea-wrap">
+      <textarea
+        id="prompt-input"
+        placeholder="Example: Create a database for a library website with members, books and loans&#10;or: table student with name, roll number, class, email"
+        maxlength="1000"
+      ></textarea>
+      <span class="char-count"><span id="char-now">0</span> / 1000</span>
+    </div>
+
+    <div class="example-row">
+      <span class="example-label">Quick examples:</span>
+      <button type="button" class="ex-chip" data-val="Create a database for a library management system with members, books and loans">Library</button>
+      <button type="button" class="ex-chip" data-val="table student with name, roll number, class, email, date of birth">Single table</button>
+      <button type="button" class="ex-chip" data-val="Build a database for an e-commerce store with customers, products, orders and payments">E-commerce</button>
+      <button type="button" class="ex-chip" data-val="Create a hospital database with doctors, patients and appointments">Hospital</button>
+      <button type="button" class="ex-chip" data-val="Create a social media platform with users, posts, likes and comments">Social media</button>
+      <button type="button" class="ex-chip" data-val="Build a banking application with customers, accounts and transactions">Banking</button>
+      <button type="button" class="ex-chip" data-val="Create a restaurant food ordering system database">Restaurant</button>
+      <button type="button" class="ex-chip" data-val="Build an inventory management system for a warehouse">Inventory</button>
+    </div>
+
+    <div class="input-actions">
+      <button type="button" class="btn btn-primary" id="generate-btn">
+        <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M12 2L15 9H22L16.5 13.5L18.5 21L12 17L5.5 21L7.5 13.5L2 9H9L12 2Z" fill="currentColor"/></svg>
+        Generate
+      </button>
+      <button type="button" class="btn btn-ghost" id="clear-btn">
+        <svg viewBox="0 0 24 24" fill="none" width="15" height="15"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0v14a1 1 0 01-1 1H7a1 1 0 01-1-1V6h12z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Clear
+      </button>
+      <span class="shortcut-hint" aria-hidden="true">Tip: <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to generate</span>
+    </div>
+
+    <!-- Prompt feedback message (for unclear/empty prompts) -->
+    <div class="prompt-feedback" id="prompt-feedback" role="alert" hidden></div>
+
+    <!-- NLP Analysis strip (shown after generation) -->
+    <div class="nlp-strip" id="nlp-strip" hidden>
+      <div class="nlp-badge">NLP</div>
+      <div class="nlp-tokens" id="nlp-tokens"></div>
+    </div>
+  </section>
+
+  <!-- ── DISPLAY AREA ── -->
+  <section class="card" id="section-display">
+    <div class="section-title">
+      <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" stroke="currentColor" stroke-width="1.8"/></svg>
+      Display Area
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" id="empty-state">
+      <div class="empty-icon">
+        <svg viewBox="0 0 64 64" fill="none" width="56" height="56">
+          <rect x="8" y="16" width="20" height="32" rx="3" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="22" y="8" width="20" height="32" rx="3" stroke="currentColor" stroke-width="1.8"/>
+          <circle cx="47" cy="44" r="8" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M53 50l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="empty-title" id="empty-title">No results yet</p>
+      <p class="empty-sub" id="empty-sub">Enter a prompt above and click on "Generate" to see the results here.</p>
+      <div class="empty-actions" id="empty-actions" hidden>
+        <button type="button" class="btn-restore" id="restore-btn">Restore previous schema</button>
+      </div>
+    </div>
+
+    <!-- Schema output -->
+    <div class="schema-area" id="schema-area" hidden>
+      <div class="schema-meta-bar">
+        <span class="schema-meta" id="schema-meta"></span>
+        <div class="schema-meta-actions">
+          <button type="button" class="btn-undo" id="undo-btn" disabled title="Undo last change">
+            <svg viewBox="0 0 24 24" fill="none" width="13" height="13"><path d="M9 14L4 9l5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Undo
+          </button>
+          <button type="button" class="btn-add-table" id="add-table-btn">
+            <svg viewBox="0 0 24 24" fill="none" width="13" height="13"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Add table
+          </button>
+        </div>
+      </div>
+      <div class="validation-panel" id="validation-panel" role="alert" hidden></div>
+      <div class="tables-grid" id="tables-grid"></div>
+      <div class="rel-strip" id="rel-strip" hidden>
+        <div class="rel-header">
+          <svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M8 6h8M8 12h8M8 18h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span id="rel-text"></span>
+        </div>
+        <div class="rel-pills" id="rel-pills"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── DOWNLOAD AREA ── -->
+  <section class="card" id="section-download">
+    <div class="section-title">
+      <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Download Area
+    </div>
+
+    <p class="field-label" style="margin-bottom:14px">Choose format</p>
+    <div class="format-grid">
+      <label class="format-card active" data-fmt="json" tabindex="0">
+        <input type="radio" name="fmt" value="json" checked hidden>
+        <span class="fmt-icon json-icon">{  }</span>
+        <span class="fmt-name">JSON</span>
+        <span class="fmt-ext">.json</span>
+        <span class="fmt-check">✓</span>
+      </label>
+      <label class="format-card" data-fmt="sql" tabindex="0">
+        <input type="radio" name="fmt" value="sql" hidden>
+        <div class="fmt-icon sql-icon">
+          <svg viewBox="0 0 24 24" fill="none" width="20" height="20"><ellipse cx="12" cy="6" rx="8" ry="3" stroke="currentColor" stroke-width="1.6"/><path d="M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6" stroke="currentColor" stroke-width="1.6"/><path d="M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" stroke="currentColor" stroke-width="1.6"/></svg>
+        </div>
+        <span class="fmt-name">SQL</span>
+        <span class="fmt-ext">.sql</span>
+        <span class="fmt-check">✓</span>
+      </label>
+      <label class="format-card" data-fmt="csv" tabindex="0">
+        <input type="radio" name="fmt" value="csv" hidden>
+        <div class="fmt-icon csv-icon">
+          <svg viewBox="0 0 24 24" fill="none" width="20" height="20"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3 9h18M3 15h18M9 3v18" stroke="currentColor" stroke-width="1.6"/></svg>
+        </div>
+        <span class="fmt-name">CSV</span>
+        <span class="fmt-ext">.csv</span>
+        <span class="fmt-check">✓</span>
+      </label>
+      <label class="format-card" data-fmt="xml" tabindex="0">
+        <input type="radio" name="fmt" value="xml" hidden>
+        <div class="fmt-icon xml-icon">
+          <svg viewBox="0 0 24 24" fill="none" width="20" height="20"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9l-7-7z" stroke="currentColor" stroke-width="1.6"/><path d="M13 2v7h7" stroke="currentColor" stroke-width="1.6"/></svg>
+        </div>
+        <span class="fmt-name">XML</span>
+        <span class="fmt-ext">.xml</span>
+        <span class="fmt-check">✓</span>
+      </label>
+      <label class="format-card" data-fmt="mysql" tabindex="0">
+        <input type="radio" name="fmt" value="mysql" hidden>
+        <div class="fmt-icon mysql-icon">
+          <svg viewBox="0 0 24 24" fill="none" width="20" height="20"><ellipse cx="12" cy="5" rx="8" ry="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M4 5v14c0 1.38 3.58 2.5 8 2.5s8-1.12 8-2.5V5" stroke="currentColor" stroke-width="1.6"/><path d="M4 12c0 1.38 3.58 2.5 8 2.5s8-1.12 8-2.5" stroke="currentColor" stroke-width="1.6"/></svg>
+        </div>
+        <span class="fmt-name">MySQL</span>
+        <span class="fmt-ext">.sql</span>
+        <span class="fmt-check">✓</span>
+      </label>
+      <label class="format-card" data-fmt="postgres" tabindex="0">
+        <input type="radio" name="fmt" value="postgres" hidden>
+        <div class="fmt-icon pg-icon">
+          <svg viewBox="0 0 24 24" fill="none" width="20" height="20"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M8 12h8M12 8v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <span class="fmt-name">PostgreSQL</span>
+        <span class="fmt-ext">.sql</span>
+        <span class="fmt-check">✓</span>
+      </label>
+    </div>
+
+    <!-- Live export code preview -->
+    <div class="preview-box" id="preview-box" hidden>
+      <div class="preview-head">
+        <span class="preview-title" id="preview-title">JSON Preview</span>
+        <button type="button" class="btn-preview-toggle" id="preview-toggle-btn">Hide preview</button>
+      </div>
+      <pre class="preview-code" id="preview-code"></pre>
+    </div>
+
+    <div class="download-actions">
+      <button type="button" class="btn btn-ghost" id="copy-btn">
+        <svg viewBox="0 0 24 24" fill="none" width="15" height="15"><rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" stroke="currentColor" stroke-width="1.7"/></svg>
+        Copy Code
+      </button>
+      <button type="button" class="btn btn-download" id="download-btn">
+        <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
